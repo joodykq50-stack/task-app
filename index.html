@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مُفتِّت المهام | خطوة واحدة في كل مرة</title>
+<meta name="description" content="حوّل أي مهمة ثقيلة إلى خطوات صغيرة، خطوة واحدة في كل مرة.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f7d6d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#1d2b28;--mute:#5d6f6a;--line:#d3dfdb;--accent:#2f7d6d;--accent-ink:#fff;--warm:#e0a526;--soft:#dcebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#121a18;--card:#1a2523;--ink:#e6efec;--mute:#96a8a2;--line:#2c3b38;--accent:#5ab5a2;--accent-ink:#0d1614;--warm:#e8b84a;--soft:#223330}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",system-ui,sans-serif;line-height:1.7;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0 8px}
+h1{font-size:1.25rem;margin:0}
+.clock{text-align:start}
+.clock b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.clock span{font-size:.8rem;color:var(--mute)}
+.progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0 20px}
+.bar{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:var(--warm);transition:width .4s}
+.progress p{margin:0;font-size:.9rem;color:var(--mute)}
+h2{font-size:1.5rem;margin:0 0 6px;line-height:1.4}
+.lead{color:var(--mute);margin:0 0 16px}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px;resize:vertical;min-height:84px}
+textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chip{font:inherit;font-size:.9rem;background:var(--soft);color:var(--ink);border:0;border-radius:20px;padding:6px 14px;cursor:pointer}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink);width:100%}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);width:auto;font-weight:500}
+.row{display:flex;gap:10px;margin-top:10px}
+.row .btn{flex:1}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;margin:8px 0 16px}
+.step small{color:var(--mute)}
+.step p{font-size:1.35rem;margin:8px 0 0;line-height:1.6}
+.timer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.timer b{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.toast{position:fixed;inset-inline:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s}
+.toast.on{opacity:1;transform:none}
+.pulse{animation:pulse .6s}
+@keyframes pulse{40%{transform:scale(1.02);border-color:var(--warm)}}
+.waiting{margin-top:22px}
+.waiting h3{font-size:1rem;margin:0 0 8px;color:var(--mute);font-weight:600}
+.waiting li{align-items:center}
+.waiting small{display:block;color:var(--mute)}
+.waiting button{font:inherit;border:0;border-radius:10px;padding:6px 12px;cursor:pointer;background:var(--soft);color:var(--ink)}
+.waiting .x{background:none;color:var(--mute);text-decoration:underline}
+.energy{margin:0 0 14px}
+.energy p{margin:0 0 6px;font-size:.9rem;color:var(--mute)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;font:inherit;font-size:.9rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 4px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.remind{background:var(--soft);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.remind p{margin:0 0 8px}
+.remind .row{margin-top:0}
+.remind .btn{padding:8px 12px;font-size:.9rem}
+.hidden{display:none}
+.done-msg{text-align:center;padding:24px 8px}
+.done-msg h2{color:var(--accent)}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+.hist span{color:var(--mute);font-size:.85rem;white-space:nowrap}
+nav{display:flex;gap:16px;margin-top:20px;justify-content:center}
+nav button{background:none;border:0;font:inherit;color:var(--mute);text-decoration:underline;cursor:pointer}
+footer{text-align:center;color:var(--mute);font-size:.85rem;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Advanced task manager */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar button,.task-actions button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;cursor:pointer}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.panel h2{font-size:1.15rem;margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:.84rem;color:var(--mute)}
+.field input,.field select{width:100%;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.task-card{border:1px solid var(--line);background:var(--bg);border-radius:13px;padding:12px;margin:9px 0}
+.task-card h3{font-size:1rem;margin:0 0 4px;overflow-wrap:anywhere}
+.task-meta{font-size:.8rem;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}
+.task-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.task-actions button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.task-actions button.danger{color:#b84b4b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.35rem}
+.stat span{font-size:.76rem;color:var(--mute)}
+.pill{display:inline-block;padding:2px 8px;border-radius:20px;background:var(--soft);font-size:.75rem}
+.empty{color:var(--mute);text-align:center;padding:16px 4px}
+@media(max-width:420px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>مُفتِّت المهام</h1>
+  <div class="clock" aria-live="off"><b id="time">--:--</b><span id="zone"></span></div>
+</header>
+
+<section class="progress">
+  <p id="count">مهام أنجزتها اليوم: 0 من 3</p>
+  <div class="bar"><i id="fill"></i></div>
+  <p id="cheer">لم تبدأ بعد، وهذا طبيعي. مهمة واحدة صغيرة تكفي اليوم.</p>
+</section>
+
+<section class="panel" id="manager">
+  <h2>مساحة مهامك</h2>
+  <div class="stats">
+    <div class="stat"><b id="statOpen">0</b><span>قيد الانتظار</span></div>
+    <div class="stat"><b id="statDone">0</b><span>مكتملة</span></div>
+    <div class="stat"><b id="statRate">0%</b><span>معدل الإنجاز</span></div>
+  </div>
+  <div class="toolbar"><button id="notifyPermission">تفعيل التنبيهات</button><button id="exportTasks">تصدير نسخة</button><button id="importTasks">استيراد نسخة</button><input id="importFile" type="file" accept="application/json" hidden></div>
+  <form id="taskForm">
+    <h2 id="formHeading">إضافة مهمة جديدة</h2>
+    <div class="form-grid">
+      <div class="field full"><label for="taskName">اسم المهمة</label><input id="taskName" required maxlength="180" placeholder="مثلاً: مراجعة الفصل الثالث"></div>
+      <div class="field"><label for="taskCategory">التصنيف</label><select id="taskCategory"><option>شخصية</option><option>دراسة</option><option>عمل</option><option>صحة</option><option>منزل</option><option>أخرى</option></select></div>
+      <div class="field"><label for="taskPriority">الأولوية</label><select id="taskPriority"><option value="normal">عادية</option><option value="high">مرتفعة</option><option value="urgent">عاجلة</option></select></div>
+      <div class="field"><label for="taskDue">موعد الاستحقاق</label><input id="taskDue" type="datetime-local"></div>
+      <div class="field"><label for="taskReminder">وقت التذكير</label><input id="taskReminder" type="datetime-local"></div>
+      <div class="field full"><button class="btn" id="saveTask" type="submit">حفظ المهمة</button><button class="btn ghost hidden" id="cancelEdit" type="button">إلغاء التعديل</button></div>
+    </div>
+  </form>
+  <h2 style="margin-top:18px">قائمة المهام</h2>
+  <div class="toolbar"><button data-filter="all">الكل</button><button data-filter="open">المفتوحة</button><button data-filter="done">المكتملة</button></div>
+  <div id="taskList"><p class="empty">لا توجد مهام بعد. أضيفي مهمتك الأولى أعلاه.</p></div>
+</section>
+
+<section id="v-input">
+  <div class="remind hidden" id="remind"><p id="remindText"></p><div class="row"><button class="btn" id="remindGo">أكمل من حيث وقفت</button><button class="btn ghost" id="remindNo">ليس الآن</button></div></div>
+  <h2>ما المهمة التي تبدو ثقيلة الآن؟</h2>
+  <p class="lead">اكتبها كما هي، وسنحوّلها إلى خطوة صغيرة تبدأ بها خلال دقيقتين.</p>
+  <div class="energy"><p>طاقتك الآن</p><div class="seg" id="seg">
+    <button data-e="low" aria-pressed="false">منخفضة</button>
+    <button data-e="mid" aria-pressed="true">متوسطة</button>
+    <button data-e="high" aria-pressed="false">عالية</button></div></div>
+  <textarea id="task" placeholder="اكتب مهمتك هنا"></textarea>
+  <div class="chips">
+    <button class="chip">ترتيب الغرفة</button>
+    <button class="chip">البدء في الدراسة</button>
+    <button class="chip">كتابة إيميل مهم</button>
+    <button class="chip">تنظيف المطبخ</button>
+  </div>
+  <button class="btn" id="go">ابدأ بخطوة صغيرة</button>
+  <div class="row"><button class="btn ghost" id="pick">اختر لي مهمة</button></div>
+  <div class="waiting hidden" id="waiting"><h3>مهام تنتظرك، لا استعجال</h3><ul class="hist" id="waitList"></ul></div>
+</section>
+
+<section id="v-step" class="hidden">
+  <small id="title" class="lead"></small>
+  <div class="step"><small id="num"></small><p id="text"></p></div>
+  <div class="timer"><b id="tleft" aria-live="polite">02:00</b><button class="btn ghost" id="timer">ابدأ مؤقت دقيقتين</button></div>
+  <button class="btn" id="did">أنجزت هذه الخطوة</button>
+  <div class="row">
+    <button class="btn ghost" id="smaller">اجعلها أصغر</button>
+    <button class="btn ghost" id="stop">ليس الآن</button>
+  </div>
+</section>
+
+<section id="v-done" class="hidden done-msg">
+  <h2>أنهيت المهمة</h2>
+  <p class="lead" id="doneText"></p>
+  <button class="btn" id="again">مهمة جديدة</button>
+</section>
+
+<section id="v-hist" class="hidden">
+  <h2>السجل</h2>
+  <ul class="hist" id="histList"></ul>
+  <button class="btn ghost" id="back" style="margin-top:8px">رجوع</button>
+</section>
+
+<nav><button id="showHist">السجل</button><button id="snd">الصوت: يعمل</button></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>التقدم البطيء لا يزال تقدماً. لا بأس بالتوقف متى احتجت.</footer>
+</main>
+
+<script>
+(function(){
+  var $ = function(id){return document.getElementById(id)};
+  var GOAL = 3;
+
+  /* ---------- storage (safe) ---------- */
+  function load(k, d){ try{ var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+  function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  /* ---------- clock: user's own time zone ---------- */
+  var tz = 'UTC';
+  try{ tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; }catch(e){}
+  $('zone').textContent = tz.replace(/_/g,' ').replace('/', ' · ');
+  function tick(){
+    var n = new Date();
+    try{ $('time').textContent = n.toLocaleTimeString('ar', {hour:'2-digit', minute:'2-digit', timeZone: tz}); }
+    catch(e){ $('time').textContent = n.toLocaleTimeString(); }
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- step templates (no AI, works offline) ---------- */
+  var T = [
+    {k:/أوراق|ملفات|مستندات|أرشيف|ارشيف/, s:[
+      'اجمع كل الأوراق المتناثرة في كومة واحدة أمامك.',
+      'ارمِ ما هو واضح أنه لا قيمة له، مثل الإعلانات والإيصالات القديمة.',
+      'قسّم الباقي إلى ثلاث كومات: مهم، يحتاج إجراء، للأرشيف.',
+      'ضع كل كومة في مظروف أو ملف وسمّه.',
+      'ضع كومة «يحتاج إجراء» في مكان ترى فيه كل يوم.']},
+    {k:/حمام|مرحاض|دورة المياه/, s:[
+      'ارمِ المهملات وأخرج المناشف المتسخة.',
+      'رشّ المنظف على الحوض والمرآة واتركه دقيقة.',
+      'امسح المرآة ثم الحوض.',
+      'نظّف المرحاض من الداخل ثم من الخارج.',
+      'اغسل الأرضية أو امسحها بسرعة، وضع منشفة نظيفة.']},
+    {k:/تقرير|مشروع|بحث|مقال|كتابة|عرض تقديمي|بريزنتيشن/, s:[
+      'افتح ملفاً جديداً واكتب العنوان فقط، مهما كان مؤقتاً.',
+      'اكتب خمس نقاط عشوائية عما تريد قوله، دون ترتيب.',
+      'رتّب النقاط كما لو كانت عناوين الأقسام.',
+      'اكتب القسم الأسهل أولاً، حتى لو كان بجودة مسودة.',
+      'أضف جملة واحدة تحت كل عنوان آخر، ثم توقف وارتح.']},
+    {k:/اتصال|مكالمة|اتصل|كلّم|اتصال هاتفي|موعد/, s:[
+      'اكتب في سطر واحد سبب اتصالك.',
+      'جهّز ما قد يُسأل عنه: رقم أو اسم أو تاريخ.',
+      'افتح جهات الاتصال وابحث عن الرقم فقط.',
+      'خذ نفَساً عميقاً واضغط زر الاتصال.',
+      'سجّل ما اتفقتما عليه فور انتهاء المكالمة.']},
+    {k:/تسوق|مشتريات|بقالة|سوق|شراء/, s:[
+      'افتح الثلاجة والخزائن وانظر ما ينقصك.',
+      'اكتب القائمة في الهاتف: أهم عشرة أشياء فقط.',
+      'رتّب القائمة حسب أقسام المتجر.',
+      'جهّز الحقيبة والمحفظة عند الباب.',
+      'اذهب أو اطلب، والتزم بالقائمة.']},
+    {k:/سفر|حقيبة|شنطة|رحلة/, s:[
+      'اكتب أين ستذهب وكم يوماً ستبقى.',
+      'ضع الأوراق والشاحن والمحفظة أولاً في مكان واحد.',
+      'اختر الملابس بعدد الأيام وأضف يوماً واحداً احتياطياً.',
+      'أضف أدوات النظافة والأدوية.',
+      'أغلق الحقيبة وضعها عند الباب.']},
+    {k:/غرفة|سرير|ملابس|خزانة|ترتيب/, s:[
+      'قف في منتصف الغرفة وانظر حولك لدقيقة دون أن تفعل شيئاً.',
+      'التقط كل ما هو قمامة فقط وضعه في كيس.',
+      'اجمع الملابس المتناثرة في مكان واحد.',
+      'رتّب السرير: الشراشف أولاً ثم الوسائد.',
+      'أعد ثلاثة أشياء إلى مكانها الصحيح.',
+      'امسح سطحاً واحداً، مثل المكتب أو الطاولة الجانبية.']},
+    {k:/دراس|مذاكر|امتحان|اختبار|واجب|مراجعة|كتاب/, s:[
+      'افتح الكتاب أو الملف على الصفحة التي ستبدأ منها.',
+      'ضع هاتفك في غرفة أخرى أو اقلبه على وجهه بعيداً عنك.',
+      'اضبط مؤقتاً لعشر دقائق فقط.',
+      'اقرأ أول فقرة واكتب جملة واحدة عن معناها.',
+      'استمر حتى ينتهي المؤقت، ثم قرر إن كنت تريد جولة أخرى.']},
+    {k:/إيميل|ايميل|بريد|رسالة|رد على|مراسلة/, s:[
+      'افتح رسالة جديدة واكتب عنوانها فقط.',
+      'اكتب سطراً واحداً: ما الذي تريده من هذه الرسالة؟',
+      'أضف التفاصيل الضرورية فقط، دون تنسيق.',
+      'اقرأها مرة واحدة بصوت منخفض وصحح ما يلفت نظرك.',
+      'أضف اسم المستلم ثم أرسلها.']},
+    {k:/مطبخ|صحون|اطباق|أطباق|جلي|غسيل الأواني/, s:[
+      'ضع كل الأواني المتسخة في جهة واحدة من الحوض.',
+      'ارمِ بقايا الطعام في سلة المهملات.',
+      'اغسل أول ثلاث قطع فقط.',
+      'اغسل ما تبقى من الأواني أو رتبها في الغسالة.',
+      'امسح سطح الطاولة والموقد.']},
+    {k:/غسيل|ملابس.*غسل|كي/, s:[
+      'اجمع الملابس المتسخة في سلة واحدة.',
+      'افصل الملابس الفاتحة عن الداكنة.',
+      'ضع الدفعة الأولى في الغسالة وشغّلها.',
+      'اضبط مؤقتاً لتعود وتنشرها.']},
+    {k:/رياضة|تمرين|مشي|جري/, s:[
+      'البس ملابس الرياضة فقط.',
+      'ارتدِ حذاءك وقف عند الباب.',
+      'تحرك خمس دقائق فقط، مشياً أو تمدداً.',
+      'إن أردت الاستمرار فأكمل، وإن لم ترد فقد أنجزت ما بدأت به.']},
+    {k:/فاتورة|دفع|مال|ميزانية|ضريب|حساب/, s:[
+      'افتح التطبيق أو الموقع المطلوب، دون أن تفعل شيئاً آخر.',
+      'اجمع الأرقام أو المستندات التي تحتاجها في مكان واحد.',
+      'أنجز أول خطوة فقط، مثل تسجيل الدخول أو فتح الفاتورة.',
+      'أكمل العملية خطوة بخطوة وسجل رقم التأكيد.']}
+  ];
+  var GENERIC = function(t){ return [
+    'اجلس في مكان مريح وخذ نفَساً عميقاً.',
+    'اكتب على ورقة: «' + t + '» ثم اكتب بجانبها أول شيء يخطر ببالك لفعله.',
+    'جهّز ما تحتاجه للبدء: أدوات أو ملفات أو مساحة.',
+    'اضبط مؤقتاً لدقيقتين وابدأ بأسهل جزء فقط.',
+    'عندما ينتهي المؤقت، قرر: هل تكمل دقيقتين أخريين؟',
+    'اكتب ما بقي من المهمة في سطر واحد لتبدأ منه المرة القادمة.']; };
+  var SMALLER = [
+    'فقط افتح المكان أو الملف أو الأداة، دون أن تفعل شيئاً آخر.',
+    'قف أو اجلس أمام المهمة لدقيقة واحدة وانظر إليها.',
+    'اكتب كلمة واحدة تصف أول شيء يجب فعله.',
+    'اضبط مؤقتاً لثلاثين ثانية وافعل أي شيء متصل بالمهمة.'];
+
+  function plan(t){
+    for(var i=0;i<T.length;i++) if(T[i].k.test(t)) return T[i].s.slice();
+    return GENERIC(t);
+  }
+
+  /* ---------- state ---------- */
+  var today = function(){ return new Date().toLocaleDateString('en-CA'); };
+  var hist = load('hist', []);
+  var cur = null; // {title, steps, i, sm}
+
+  function doneToday(){ return hist.filter(function(h){return h.d === today();}).length; }
+  function cheer(n){
+    if(n === 0) return 'لم تبدأ بعد، وهذا طبيعي. مهمة واحدة صغيرة تكفي اليوم.';
+    if(n < GOAL) return 'بداية جيدة. كل مهمة منجزة تُحسب.';
+    return 'وصلت إلى هدف اليوم. ما زاد بعد ذلك فهو مكسب.';
+  }
+  function paint(){
+    var n = doneToday();
+    $('count').textContent = 'مهام أنجزتها اليوم: ' + n + ' من ' + GOAL;
+    $('fill').style.width = Math.min(100, n / GOAL * 100) + '%';
+    $('cheer').textContent = cheer(n);
+  }
+  function show(id){
+    ['v-input','v-step','v-done','v-hist'].forEach(function(v){ $(v).classList.toggle('hidden', v !== id); });
+  }
+  function renderStep(txt){
+    if(typeof stopTimer === 'function') stopTimer();
+    $('title').textContent = cur.title;
+    $('num').textContent = 'الخطوة ' + (cur.i + 1) + ' من ' + cur.steps.length + (cur.light ? ' · نسخة خفيفة تناسب طاقتك' : '');
+    $('text').textContent = txt || cur.steps[cur.i];
+  }
+
+
+
+  /* ---------- gentle rewards ---------- */
+  var muted = load('mute', false);
+  function paintSnd(){ $('snd').textContent = 'الصوت: ' + (muted ? 'متوقف' : 'يعمل'); }
+  $('snd').onclick = function(){ muted = !muted; save('mute', muted); paintSnd(); };
+  paintSnd();
+  var PRAISE = ['خطوة صغيرة، وهي تُحسب.','أحسنت. هذا أصعب جزء.','تقدمت، ولو قليلاً.','جميل. لا شيء يستعجلك.','هذا يكفي لتشعر بأنك بدأت.','خطوة أخرى خلفك.'];
+  var tt = null;
+  function toast(msg){
+    var t = $('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+  }
+  function chime(){
+    if(muted) return;
+    try{
+      var A = window.AudioContext || window.webkitAudioContext, c = new A();
+      [523, 659].forEach(function(f, i){
+        var o = c.createOscillator(), g = c.createGain();
+        o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(c.destination);
+        o.start(c.currentTime + i*.12); o.stop(c.currentTime + i*.12 + .18);
+      });
+      setTimeout(function(){ c.close(); }, 600);
+    }catch(e){}
+  }
+  function reward(msg){
+    toast(msg || PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+    chime();
+    var p = document.querySelector('.progress'); p.classList.remove('pulse'); void p.offsetWidth; p.classList.add('pulse');
+  }
+
+  /* ---------- paused tasks (no guilt) ---------- */
+  var paused = load('paused', []);
+  function savePaused(){ save('paused', paused.slice(0, 30)); renderPaused(); }
+  function renderPaused(){
+    var box = $('waiting'), ul = $('waitList'); ul.innerHTML = '';
+    box.classList.toggle('hidden', !paused.length);
+    if(typeof paintRemind === 'function') paintRemind();
+    paused.forEach(function(it, idx){
+      var li = document.createElement('li');
+      var d = document.createElement('div');
+      d.textContent = it.title;
+      var sm = document.createElement('small');
+      sm.textContent = 'وصلت إلى الخطوة ' + (it.i + 1) + ' من ' + it.steps.length;
+      d.appendChild(sm);
+      var go = document.createElement('button'); go.textContent = 'أكمل';
+      go.onclick = function(){ resume(idx); };
+      var x = document.createElement('button'); x.textContent = 'احذف'; x.className = 'x';
+      x.onclick = function(){ paused.splice(idx, 1); savePaused(); };
+      var w = document.createElement('div'); w.appendChild(go); w.appendChild(x);
+      li.appendChild(d); li.appendChild(w); ul.appendChild(li);
+    });
+  }
+  function resume(idx){
+    cur = paused.splice(idx, 1)[0]; cur.sm = 0; savePaused();
+    renderStep(); show('v-step');
+  }
+
+
+  /* ---------- energy ---------- */
+  var energy = load('energy', 'mid');
+  var LIMIT = {low: 3, mid: 5, high: 99};
+  function paintEnergy(){
+    document.querySelectorAll('#seg button').forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-e') === energy ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('#seg button').forEach(function(b){
+    b.onclick = function(){ energy = b.getAttribute('data-e'); save('energy', energy); paintEnergy(); };
+  });
+  paintEnergy();
+
+  /* ---------- gentle reminders (in-app only) ---------- */
+  var remindOff = false;
+  function paintRemind(){
+    var r = $('remind');
+    if(!paused.length || remindOff){ r.classList.add('hidden'); return; }
+    $('remindText').textContent = 'عندك خطوة تنتظرك في «' + paused[0].title + '». لا استعجال، متى شئت.';
+    r.classList.remove('hidden');
+  }
+  $('remindGo').onclick = function(){ resume(0); };
+  $('remindNo').onclick = function(){ remindOff = true; paintRemind(); };
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden){ hiddenAt = Date.now(); return; }
+    if(hiddenAt && Date.now() - hiddenAt > 30*60*1000 && paused.length){
+      remindOff = false; paintRemind();
+      toast('عدت. عندك خطوة تنتظرك، دون استعجال.');
+    }
+  });
+
+  /* ---------- 2-minute timer ---------- */
+  var tid = null, left = 120;
+  function fmt(n){ var m = Math.floor(n/60), r = n % 60; return (m<10?'0':'')+m+':'+(r<10?'0':'')+r; }
+  function stopTimer(){ if(tid){ clearInterval(tid); tid = null; } left = 120; $('tleft').textContent = fmt(left); $('timer').textContent = 'ابدأ مؤقت دقيقتين'; }
+  function beep(){
+    try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+    try{
+      var A = window.AudioContext || window.webkitAudioContext, c = new A(), o = c.createOscillator();
+      o.frequency.value = 660; o.connect(c.destination); o.start(); setTimeout(function(){ o.stop(); c.close(); }, 400);
+    }catch(e){}
+  }
+  $('timer').onclick = function(){
+    if(tid){ stopTimer(); return; }
+    $('timer').textContent = 'إيقاف المؤقت';
+    var end = Date.now() + left * 1000;
+    tid = setInterval(function(){
+      left = Math.max(0, Math.round((end - Date.now())/1000));
+      $('tleft').textContent = fmt(left);
+      if(left <= 0){ stopTimer(); $('tleft').textContent = 'انتهى الوقت'; beep(); }
+    }, 250);
+  };
+
+  /* ---------- actions ---------- */
+  $('go').onclick = function(){
+    var t = $('task').value.trim();
+    if(!t){ $('task').focus(); return; }
+    var all = plan(t), lim = LIMIT[energy] || 5;
+    cur = {title: t, steps: all.slice(0, lim), i: 0, sm: 0, light: all.length > lim};
+    renderStep(); show('v-step');
+  };
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.onclick = function(){ $('task').value = c.textContent; $('go').click(); };
+  });
+  $('did').onclick = function(){
+    cur.i++; cur.sm = 0;
+    if(cur.i >= cur.steps.length){
+      hist.unshift({t: cur.title, d: today()});
+      save('hist', hist.slice(0, 200));
+      paint();
+      $('doneText').textContent = '«' + cur.title + '» انتهت. أحسنت، فقد فعلتها خطوة بخطوة.';
+      reward('أنهيت المهمة كاملة. أنت تستحق استراحة.');
+      show('v-done');
+    } else { renderStep(); reward(); }
+  };
+  $('smaller').onclick = function(){
+    renderStep(SMALLER[cur.sm % SMALLER.length]); cur.sm++;
+  };
+  $('stop').onclick = function(){
+    stopTimer();
+    paused = paused.filter(function(p){ return p.title !== cur.title; });
+    paused.unshift({title: cur.title, steps: cur.steps, i: cur.i, light: cur.light});
+    remindOff = true; savePaused(); $('task').value = '';
+    toast('حفظناها لك. ستجدها هنا متى شئت، دون أي حساب.');
+    show('v-input');
+  };
+  $('pick').onclick = function(){
+    if(paused.length){ resume(Math.floor(Math.random() * paused.length)); return; }
+    var chips = document.querySelectorAll('.chip');
+    chips[Math.floor(Math.random() * chips.length)].click();
+  };
+  $('again').onclick = function(){ $('task').value = ''; show('v-input'); };
+  $('showHist').onclick = function(){
+    var ul = $('histList'); ul.innerHTML = '';
+    if(!hist.length){ var li = document.createElement('li'); li.textContent = 'لا توجد مهام منجزة بعد. أنجز مهمتك الأولى لتظهر هنا.'; ul.appendChild(li); }
+    hist.forEach(function(h){
+      var li = document.createElement('li');
+      var a = document.createElement('div'); a.textContent = h.t;
+      var b = document.createElement('span'); b.textContent = h.d;
+      li.appendChild(a); li.appendChild(b); ul.appendChild(li);
+    });
+    show('v-hist');
+  };
+  $('back').onclick = function(){ show(cur && cur.i < cur.steps.length ? 'v-step' : 'v-input'); };
+
+  /* ---------- persistent task manager, editing and reminders ---------- */
+  var managed = load('managedTasks', []), editingId = null, activeFilter = 'all', reminderTimers = {};
+  function persistManaged(){ save('managedTasks', managed); renderManaged(); scheduleReminders(); }
+  function escapeText(v){ return String(v || '').replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function dateLabel(v){ if(!v) return 'بلا موعد'; var d=new Date(v); return isNaN(d)?'':d.toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}); }
+  function renderManaged(){
+    var open=managed.filter(x=>!x.done).length, done=managed.filter(x=>x.done).length;
+    $('statOpen').textContent=open; $('statDone').textContent=done;
+    $('statRate').textContent=(managed.length?Math.round(done/managed.length*100):0)+'%';
+    var items=managed.filter(x=>activeFilter==='all'||(activeFilter==='open'?!x.done:x.done));
+    items.sort((a,b)=>({urgent:0,high:1,normal:2}[a.priority]-({urgent:0,high:1,normal:2}[b.priority])) || ((a.due||'').localeCompare(b.due||'')));
+    var host=$('taskList'); host.innerHTML='';
+    if(!items.length){host.innerHTML='<p class="empty">لا توجد مهام في هذا العرض.</p>';return;}
+    items.forEach(function(t){
+      var card=document.createElement('article'); card.className='task-card';
+      var title=document.createElement('h3'); title.textContent=t.title; if(t.done) title.style.textDecoration='line-through';
+      var meta=document.createElement('div'); meta.className='task-meta';
+      meta.textContent=t.category+' · '+({urgent:'عاجلة',high:'مرتفعة',normal:'عادية'}[t.priority]||'عادية')+' · '+(t.done?'مكتملة':'قيد الانتظار')+' · الاستحقاق: '+dateLabel(t.due);
+      card.appendChild(title); card.appendChild(meta);
+      if(t.reminder){var rem=document.createElement('div');rem.className='task-meta';rem.textContent='التذكير: '+dateLabel(t.reminder);card.appendChild(rem);}
+      var actions=document.createElement('div');actions.className='task-actions';
+      function action(label,fn,cls){var b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=fn;actions.appendChild(b);}
+      action(t.done?'إعادة فتح':'إنجاز',function(){t.done=!t.done;t.doneAt=t.done?new Date().toISOString():null;persistManaged();},'primary');
+      action('ابدأ',function(){ $('task').value=t.title; $('go').click(); window.scrollTo({top:$('v-step').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'}); });
+      action('تعديل',function(){fillEdit(t.id);});
+      action('حذف',function(){if(confirm('هل تريد حذف هذه المهمة؟')){managed=managed.filter(x=>x.id!==t.id);persistManaged();}},'danger');
+      card.appendChild(actions);host.appendChild(card);
+    });
+  }
+  function resetTaskForm(){editingId=null;$('taskForm').reset();$('formHeading').textContent='إضافة مهمة جديدة';$('saveTask').textContent='حفظ المهمة';$('cancelEdit').classList.add('hidden');}
+  function fillEdit(id){var t=managed.find(x=>x.id===id);if(!t)return;editingId=id;$('taskName').value=t.title;$('taskCategory').value=t.category;$('taskPriority').value=t.priority;$('taskDue').value=t.due||'';$('taskReminder').value=t.reminder||'';$('formHeading').textContent='تعديل المهمة';$('saveTask').textContent='حفظ التعديلات';$('cancelEdit').classList.remove('hidden');$('taskName').focus();}
+  $('taskForm').addEventListener('submit',function(e){e.preventDefault();var title=$('taskName').value.trim();if(!title)return;var due=$('taskDue').value, reminder=$('taskReminder').value;if(reminder&&new Date(reminder).getTime()<=Date.now()){alert('اختاري وقت تذكير في المستقبل.');return;}if(due&&reminder&&new Date(reminder)>new Date(due)){alert('يفضل أن يكون التذكير قبل موعد الاستحقاق.');return;}
+    var data={title:title,category:$('taskCategory').value,priority:$('taskPriority').value,due:due,reminder:reminder};
+    var wasEditing=!!editingId;
+    if(editingId){var t=managed.find(x=>x.id===editingId);if(t)Object.assign(t,data);}else managed.unshift(Object.assign({id:(Date.now().toString(36)+Math.random().toString(36).slice(2,7)),done:false,created:new Date().toISOString()},data));
+    resetTaskForm();persistManaged();toast(wasEditing?'تم تحديث المهمة.':'تمت إضافة المهمة.');
+  });
+  $('cancelEdit').onclick=resetTaskForm;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=function(){activeFilter=b.dataset.filter;renderManaged();});
+  $('notifyPermission').onclick=async function(){if(!('Notification' in window)){alert('المتصفح لا يدعم إشعارات النظام.');return;}var p=await Notification.requestPermission();toast(p==='granted'?'تم تفعيل الإشعارات.':'لم يتم منح إذن الإشعارات.');scheduleReminders();};
+  function fireReminder(t){if(t.done)return;var msg='حان وقت المهمة: '+t.title;try{if('Notification'in window&&Notification.permission==='granted'){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(reg=>reg.showNotification('مُفتِّت المهام',{body:msg,tag:'task-'+t.id,icon:'icon-192.png'}));}else new Notification('مُفتِّت المهام',{body:msg});}else toast(msg);}catch(e){toast(msg);}}
+  function scheduleReminders(){Object.keys(reminderTimers).forEach(k=>clearTimeout(reminderTimers[k]));reminderTimers={};managed.forEach(t=>{if(!t.done&&t.reminder){var ms=new Date(t.reminder).getTime()-Date.now();if(ms>0&&ms<2147480000)reminderTimers[t.id]=setTimeout(function(){fireReminder(t);t.reminder='';save('managedTasks',managed);renderManaged();},ms);}});}
+  $('exportTasks').onclick=function(){var blob=new Blob([JSON.stringify({version:1,tasks:managed},null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mufattit-tasks-backup.json';a.click();URL.revokeObjectURL(a.href);};
+  $('importTasks').onclick=function(){$('importFile').click();};
+  $('importFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){try{var obj=JSON.parse(reader.result),arr=Array.isArray(obj)?obj:obj.tasks;if(!Array.isArray(arr))throw Error();var clean=arr.filter(x=>x&&typeof x.title==='string').map(x=>Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2),done:false,category:'أخرى',priority:'normal'},x));managed=clean.concat(managed);persistManaged();toast('تم استيراد المهام.');}catch(err){alert('تعذر قراءة ملف النسخة الاحتياطية.');}};reader.readAsText(f);e.target.value='';};
+  renderManaged();scheduleReminders();
+
+  paint(); renderPaused();
+  if('serviceWorker' in navigator && location.protocol.indexOf('http') === 0){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>
